@@ -60,6 +60,8 @@ export type T3McpToolSummaryAction =
   | "widget-set"
   | "widget-list"
   | "widget-delete"
+  | "kanban-add"
+  | "kanban-categories"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -245,6 +247,11 @@ const T3_MCP_TOOL_DEFINITIONS = {
   delete_scheduled_task: tool(
     ["Delete", "Deleting", "Requested deletion of", "a scheduled task"],
     "schedule-delete",
+  ),
+  add_kanban_item: tool(["Add", "Adding", "Added", "a kanban item"], "kanban-add"),
+  list_kanban_categories: tool(
+    ["List", "Listing", "Listed", "kanban categories"],
+    "kanban-categories",
   ),
   request_secret: tool(["Ask for", "Asking for", "Asked for", "a secret"], "secret-request"),
   create_threads: tool(["Create", "Creating", "Created", "T3 threads"], "thread-create"),

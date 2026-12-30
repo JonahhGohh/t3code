@@ -10,6 +10,7 @@ import {
   ThreadId,
   type MessageId,
   type RunId,
+  type KanbanItemId,
   type ScheduledTaskId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
@@ -154,6 +155,8 @@ export interface ThreadLaunchInput {
   readonly launchedFrom?: OrchestrationV2ThreadReference;
   /** The workflow run this thread is an agent step of. */
   readonly workflowRun?: OrchestrationV2WorkflowOrigin;
+  /** The kanban item this thread does the work of. */
+  readonly kanbanItemId?: KanbanItemId;
 }
 
 type PreparationInput = Pick<
@@ -1770,6 +1773,7 @@ const make = Effect.gen(function* () {
               ...(input.delegatedFrom === undefined ? {} : { delegatedFrom: input.delegatedFrom }),
               ...(input.launchedFrom === undefined ? {} : { launchedFrom: input.launchedFrom }),
               ...(input.workflowRun === undefined ? {} : { workflowRun: input.workflowRun }),
+              ...(input.kanbanItemId === undefined ? {} : { kanbanItemId: input.kanbanItemId }),
               createdBy: input.createdBy,
               creationSource: input.creationSource,
               ...(initialMessage === undefined

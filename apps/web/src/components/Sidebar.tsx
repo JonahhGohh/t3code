@@ -44,6 +44,7 @@ import {
 import {
   createMemoizedSettledThreadSorter,
   deriveThreadListShelves,
+  filterVisibleThreadListThreads,
   partitionThreadList,
   PROJECT_FOLDER_PREVIEW_COUNT,
   resolveOlderSettledScopes,
@@ -562,13 +563,24 @@ function useSidebarThreads(input: {
     connectedEnvironmentIds,
     optimisticDrop,
     renamingRow,
-    threads,
     delegatedUnderParent,
     routeRowThreadKey,
     departingThreadKey,
     folderGroups,
     keepEmptyFolders: keepEmpty,
   } = input;
+  const kanbanThreadsShown = useClientSettings((s) => s.kanbanThreadsShown);
+  const threads = kanbanThreadsShown
+    ? input.threads
+    : input.threads.filter((thread) => thread.kanbanItemId === undefined);
+  // Search still finds the threads that the filter menu hides.
+  const hiddenKanbanThreads =
+    threads.length === input.threads.length
+      ? EMPTY_THREADS
+      : filterVisibleThreadListThreads(
+          input.threads.filter((thread) => thread.kanbanItemId !== undefined),
+          { scopedProjectKeys, delegatedUnderParent },
+        );
   const shelfRouteThreadKey = routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
   // Folders already separate the work, so boring mode has no Working shelf.
   const workingShelfEnabled =
@@ -645,7 +657,10 @@ function useSidebarThreads(input: {
     parkedRouteThreadKey: shelfRouteThreadKey,
     settledLimit: settledVisibleCount,
     isListedSettled: olderSettledShelf.isListed,
-    unloadedSettledCount: olderSettledShelf.unloadedCount(partition.visibleThreads),
+    unloadedSettledCount: olderSettledShelf.unloadedCount([
+      ...partition.visibleThreads,
+      ...hiddenKanbanThreads,
+    ]),
   });
   const olderSettledFailed = useOlderSettledShelfGrowth(
     olderSettledShelf,
@@ -708,8 +723,8 @@ function useSidebarThreads(input: {
     ...partition,
     workingShelfEnabled,
     threads,
-    searchableThreads:
-      optimisticDrop === null
+    searchableThreads: [
+      ...(optimisticDrop === null
         ? partition.searchableThreads
         : [
             ...pinnedThreads,
@@ -717,7 +732,9 @@ function useSidebarThreads(input: {
             ...workingThreads,
             ...snoozedThreads,
             ...settledThreads,
-          ],
+          ]),
+      ...hiddenKanbanThreads,
+    ],
     settledVisibleCount,
     settledCount,
     olderSettledShelf,

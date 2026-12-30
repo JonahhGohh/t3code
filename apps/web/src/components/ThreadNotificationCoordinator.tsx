@@ -145,10 +145,12 @@ export function startThreadNotifications(
   let notificationSequence = 0;
   let excludedEnvironmentIds: ReadonlySet<EnvironmentId> = new Set();
   let scopedProjectKeys: ReadonlySet<string> | null = null;
+  let kanbanThreadsShown = false;
   const inSidebarScope = (
     environmentId: EnvironmentId,
-    thread: Pick<EnvironmentThreadShell, "projectId">,
+    thread: Pick<EnvironmentThreadShell, "projectId" | "kanbanItemId">,
   ) =>
+    (kanbanThreadsShown || thread.kanbanItemId === undefined) &&
     !excludedEnvironmentIds.has(environmentId) &&
     (scopedProjectKeys === null || scopedProjectKeys.has(`${environmentId}:${thread.projectId}`));
 
@@ -285,6 +287,7 @@ export function startThreadNotifications(
         entry?.previous.get(ref.threadId)?.thread ?? entry?.restingSideChats.get(ref.threadId);
       return (
         (live !== null && !live.has(key)) ||
+        (!kanbanThreadsShown && thread?.kanbanItemId !== undefined) ||
         (scopedProjectKeys !== null && (!thread || !inSidebarScope(ref.environmentId, thread)))
       );
     };
@@ -761,6 +764,7 @@ export function startThreadNotifications(
   const syncSidebarScope = () => {
     const { sidebarExcludedEnvironmentIds, sidebarProjectScopeKeys } = useUiStateStore.getState();
     excludedEnvironmentIds = new Set(sidebarExcludedEnvironmentIds);
+    kanbanThreadsShown = getClientSettings().kanbanThreadsShown;
     const settings = selectProjectGroupingSettings(getClientSettings());
     const groups = buildSidebarProjectSnapshots(
       {

@@ -4,9 +4,10 @@ import {
   ChartNoAxesColumnIcon,
   SettingsIcon,
   GiftIcon,
+  SquareKanbanIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import { part, plural, T, useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 
@@ -25,6 +26,7 @@ import { primaryServerKeybindingsAtom } from "../../state/server";
 import { useWrappedUnopened } from "../../state/wrappedNotice";
 import { cn } from "../../lib/utils";
 import { useIssuesSupported, usePullRequestsSupported } from "../../state/environments";
+import { useKanbanEnvironmentIds, useKanbanReviewCount } from "../../state/kanban";
 import { T3Wordmark } from "../T3Wordmark";
 import {
   resolveEnvironmentIdentificationPillLabel,
@@ -243,6 +245,43 @@ function SidebarUtilityItem({
   );
 }
 
+/** Reads the boards itself, so their changes do not render the whole footer. */
+function SidebarKanbanItem({ onClick }: { onClick: () => void }) {
+  const gt = useGT();
+  const supported = useKanbanEnvironmentIds().length > 0;
+  const count = useKanbanReviewCount();
+  if (!supported) return null;
+  return (
+    <SidebarUtilityItem
+      icon={
+        <>
+          <SquareKanbanIcon />
+          {count > 0 ? (
+            <span
+              aria-hidden
+              className="absolute top-0 right-0 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-4xs leading-none font-medium text-primary-foreground tabular-nums ring-2 ring-sidebar"
+            >
+              {count > 99 ? "99+" : count}
+            </span>
+          ) : null}
+        </>
+      }
+      label={
+        count === 0
+          ? gt({ context: "page of queued agent work" })`Kanban`
+          : gt`${plural(
+              { count },
+              {
+                one: part`Kanban, ${{ count }} item to review`,
+                other: part`Kanban, ${{ count }} items to review`,
+              },
+            )}`
+      }
+      onClick={onClick}
+    />
+  );
+}
+
 const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
@@ -271,6 +310,10 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const handleIssuesClick = () => {
     closeMobileSidebar();
     void navigate({ to: "/issues", search: readIssueListPreferences() });
+  };
+  const handleKanbanClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/kanban" });
   };
   const handleSettingsClick = () => {
     closeMobileSidebar();
@@ -337,6 +380,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               onClick={handleIssuesClick}
             />
           ) : null}
+          <SidebarKanbanItem onClick={handleKanbanClick} />
           {!hiddenEntries.includes("usage") ? (
             <SidebarUtilityItem
               icon={<ChartNoAxesColumnIcon />}

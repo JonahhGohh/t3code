@@ -3003,7 +3003,17 @@ export default function ChatView(props: ChatViewProps) {
     scrollToEnd,
     persistThreadSettingsForNextTurn,
   });
+  const kanbanItemId = activeThread?.kanbanItemId;
   const originLink = (() => {
+    if (kanbanItemId !== undefined) {
+      return {
+        kind: "kanban" as const,
+        title: gt({ context: "page of queued agent work" })`Kanban`,
+        description: gt`Back to the kanban item`,
+        open: (): void =>
+          void navigate({ to: "/kanban", search: { env: environmentId, item: kanbanItemId } }),
+      };
+    }
     if (origin === null) return null;
     if (origin.kind === "workflow") {
       const { environmentId: env, runId: run, workflow, step } = origin.run;
@@ -3055,7 +3065,9 @@ export default function ChatView(props: ChatViewProps) {
             : {}),
           ...(originLink.kind === "workflow"
             ? { relation: { label: gt`Step of the workflow run`, actionLabel: gt`Open run` } }
-            : {}),
+            : originLink.kind === "kanban"
+              ? { relation: { label: gt`Started from`, actionLabel: gt`Open item` } }
+              : {}),
           ...(originLink.open === undefined ? {} : { open: openOriginStable }),
         };
   const activeThreadHasCompactableConversation = hasCompactableConversation({

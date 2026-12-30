@@ -364,6 +364,8 @@ export function resolveAutoSettlementAt(input: {
     thread.branchPullRequest != null;
   if (input.autoSettleKeepPullRequests === true && hasPullRequest) return null;
   if (input.autoSettleAfterDays === null) return null;
+  // A kanban item stays in Review until the user settles it, however long that takes.
+  if (thread.kanbanItemId !== undefined) return null;
   const snoozedUntilMs = toMillis(thread.snoozedUntil);
   const timerWakeAtMs =
     snoozedUntilMs !== null && snoozedUntilMs <= input.nowMs ? snoozedUntilMs : null;

@@ -1633,6 +1633,52 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "kanban-add": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Added ${{ count }} kanban item`,
+                other: part`Added ${{ count }} kanban items`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to add ${{ count }} kanban item`,
+                other: part`Tried to add ${{ count }} kanban items`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "kanban-categories": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Listed kanban categories ${{ count }} time`,
+                other: part`Listed kanban categories ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to list kanban categories ${{ count }} time`,
+                other: part`Tried to list kanban categories ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "widget-set": {
       const count = selected.length;
       label = done

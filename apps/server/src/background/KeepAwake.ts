@@ -16,6 +16,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 
 import { PULL_REQUEST_WATCH_CANDIDATE_CONDITION } from "../orchestration-v2/pullRequestWatch.ts";
+import * as KanbanService from "../kanban/KanbanService.ts";
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import { windowsPowerShellPath } from "@t3tools/shared/windowsSystem";
 import { forkParked } from "../serverActivation.ts";
@@ -325,6 +326,8 @@ export const layer = Layer.effectDiscard(
     const settings = yield* Settings.ServerSettingsService;
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const active = yield* activeWork(hasActiveWork);
+    // The queue also waits for a usage limit to reset, when no agent works.
+    const { playing } = yield* KanbanService.KanbanService;
     const enabled = Stream.unwrap(
       Effect.gen(function* () {
         const changes = yield* settings.subscribeChanges;
@@ -389,7 +392,11 @@ export const layer = Layer.effectDiscard(
 
     yield* forkParked(
       holdWhileWanted(
-        Stream.zipLatestWith(enabled, active, (on, busy) => on && busy),
+        Stream.zipLatestWith(
+          enabled,
+          Stream.zipLatestWith(active, playing, (busy, queue) => busy || queue),
+          (on, wanted) => on && wanted,
+        ),
         hold,
       ).pipe(Effect.catchCause((cause) => Effect.logWarning("keep-awake stopped", { cause }))),
     );

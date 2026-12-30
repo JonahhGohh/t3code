@@ -40,3 +40,14 @@ Shared vocabulary across T3 Code. Architecture and lifecycle constraints belong 
 | Runtime mode      | The thread's permission policy. See [permission modes](../user/permission-modes.md).                         |
 | Interaction mode  | How the agent approaches the task, such as planning. Separate from permission policy.                        |
 | Checkpoint        | A saved workspace state used for diffs and restore, stored as a hidden Git ref.                              |
+
+## Kanban
+
+| Term        | Meaning                                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kanban item | One piece of work with its requirements and one category. Not a delegated task or a scheduled task.                                               |
+| Category    | A type of work, such as "Implement feature". It owns the reusable prompt that starts each item of that type.                                      |
+| To do       | The state of a kanban item that waits for a slot.                                                                                                 |
+| In progress | The state of a kanban item that uses a slot. Its agent works, or waits for a usage limit to reset.                                                |
+| Review      | The state of a kanban item whose agent stopped: it finished, asked, or failed. Its thread is then a normal thread. Settle moves it to past items. |
+| Slot        | Permission for one kanban item to be in progress. The user sets how many exist. Threads outside the kanban never use one.                         |

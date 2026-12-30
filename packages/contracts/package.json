@@ -40,6 +40,7 @@
     "./homeWidget": "./src/homeWidget.ts",
     "./ipc": "./src/ipc.ts",
     "./issue": "./src/issue.ts",
+    "./kanban": "./src/kanban.ts",
     "./keybindings": "./src/keybindings.ts",
     "./managedPolicy": "./src/managedPolicy.ts",
     "./mcpApps": "./src/mcpApps.ts",

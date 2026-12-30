@@ -1511,6 +1511,20 @@ export function createServerEnvironmentAtoms<R, E>(
     key: ({ environmentId, input }: { environmentId: EnvironmentId; input: { runId: string } }) =>
       JSON.stringify([environmentId, input.runId]),
   };
+  const kanbanLive = createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+    label: "environment-data:server:kanban:live",
+    tag: WS_METHODS.kanbanSubscribe,
+  });
+  const liveKanbanBoard = (environmentId: EnvironmentId) => {
+    const live = kanbanLive({ environmentId, input: {} });
+    return (get: Atom.AtomContext) => Option.getOrUndefined(AsyncResult.value(get(live)));
+  };
+  // Edits land in the order the user made them: a later one can depend on an earlier one.
+  const kanbanScheduler = createAtomCommandScheduler();
+  const kanbanConcurrency = {
+    mode: "serial" as const,
+    key: ({ environmentId }: { environmentId: EnvironmentId }) => environmentId,
+  };
   const workflowDefinitionScheduler = createAtomCommandScheduler();
   const workflowDefinitionConcurrency = {
     mode: "serial" as const,
@@ -1809,6 +1823,28 @@ export function createServerEnvironmentAtoms<R, E>(
       refreshTrigger: ({ environmentId }) => {
         const snapshot = liveWorkflowSnapshot(environmentId);
         return Atom.make((get) => snapshot(get)?.definition?.revision);
+      },
+    }),
+    kanbanLive,
+    kanbanItem: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:kanban:item",
+      tag: WS_METHODS.kanbanGetItem,
+      // A past item is not on the board, so any write to a past item reads it again.
+      refreshTrigger: ({ environmentId, input }) => {
+        const board = liveKanbanBoard(environmentId);
+        return Atom.make((get) => {
+          const live = board(get);
+          const item = live?.items.find(({ id }) => id === input.itemId);
+          return item === undefined ? `past:${live?.pastRevision}` : `open:${item.revision}`;
+        });
+      },
+    }),
+    kanbanPast: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:kanban:past",
+      tag: WS_METHODS.kanbanListPast,
+      refreshTrigger: ({ environmentId }) => {
+        const board = liveKanbanBoard(environmentId);
+        return Atom.make((get) => board(get)?.pastRevision);
       },
     }),
     scheduledTasksLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
@@ -2251,6 +2287,48 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.scheduledTasksRotateWebhookToken,
       scheduler: configScheduler,
       concurrency: configConcurrency,
+    }),
+    configureKanban: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:kanban:configure",
+      tag: WS_METHODS.kanbanConfigure,
+      scheduler: kanbanScheduler,
+      concurrency: kanbanConcurrency,
+    }),
+    updateKanbanItem: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:kanban:update-item",
+      tag: WS_METHODS.kanbanUpdateItem,
+      scheduler: kanbanScheduler,
+      concurrency: kanbanConcurrency,
+    }),
+    moveKanbanItem: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:kanban:move-item",
+      tag: WS_METHODS.kanbanMoveItem,
+      scheduler: kanbanScheduler,
+      concurrency: kanbanConcurrency,
+    }),
+    settleKanbanItem: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:kanban:settle-item",
+      tag: WS_METHODS.kanbanSettleItem,
+      scheduler: kanbanScheduler,
+      concurrency: kanbanConcurrency,
+    }),
+    deleteKanbanItem: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:kanban:delete-item",
+      tag: WS_METHODS.kanbanDeleteItem,
+      scheduler: kanbanScheduler,
+      concurrency: kanbanConcurrency,
+    }),
+    saveKanbanCategory: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:kanban:save-category",
+      tag: WS_METHODS.kanbanSaveCategory,
+      scheduler: kanbanScheduler,
+      concurrency: kanbanConcurrency,
+    }),
+    deleteKanbanCategory: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:kanban:delete-category",
+      tag: WS_METHODS.kanbanDeleteCategory,
+      scheduler: kanbanScheduler,
+      concurrency: kanbanConcurrency,
     }),
     answerWorkflowQuestion: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:workflows:answer",
