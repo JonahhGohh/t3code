@@ -44,6 +44,7 @@ import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
+import { runKanbanMigrations } from "./kanbanMigrations.ts";
 import * as Kanban from "./KanbanService.ts";
 
 const projectId = ProjectId.make("project:kanban");
@@ -584,4 +585,17 @@ describe("KanbanService", () => {
       assert.strictEqual(second.nextCursor, null);
       assert.strictEqual(new Set([...first.items, ...second.items].map(({ id }) => id)).size, 60);
     }));
+
+  it.effect("keeps its migrations out of the history that upstream checks", () =>
+    Effect.gen(function* () {
+      const { kanban } = yield* makeHarness;
+      const sql = yield* SqlClient.SqlClient;
+      const categories = (yield* kanban.listCategories()).length;
+      yield* kanban.deleteCategory(KanbanCategoryId.make("implement-feature"));
+      yield* runKanbanMigrations;
+      assert.strictEqual((yield* kanban.listCategories()).length, categories - 1);
+      const recorded = yield* sql`SELECT name FROM effect_sql_migrations WHERE name = 'Kanban'`;
+      assert.deepStrictEqual(recorded, []);
+    }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+  );
 });
