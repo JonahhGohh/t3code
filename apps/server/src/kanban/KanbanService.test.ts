@@ -40,6 +40,7 @@ import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as ThreadLaunch from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
+import reportKanbanRequirements from "../persistence/ForkMigrations/2_KanbanRequirementsReport.ts";
 import { runForkMigrations } from "../persistence/forkMigrations.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
@@ -596,6 +597,20 @@ describe("KanbanService", () => {
       assert.strictEqual((yield* kanban.listCategories()).length, categories - 1);
       const recorded = yield* sql`SELECT name FROM effect_sql_migrations WHERE name = 'Kanban'`;
       assert.deepStrictEqual(recorded, []);
+    }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
+  );
+
+  it.effect("the new starter prompt replaces only an unedited one", () =>
+    Effect.gen(function* () {
+      yield* makeHarness;
+      const sql = yield* SqlClient.SqlClient;
+      const readPrompt = sql<{ readonly prompt: string }>`
+        SELECT prompt FROM kanban_categories WHERE category_id = 'implement-feature'
+      `.pipe(Effect.map(([row]) => row?.prompt ?? ""));
+      assert.include(yield* readPrompt, "End with the numbered requirements.");
+      yield* sql`UPDATE kanban_categories SET prompt = 'Mine' WHERE category_id = 'implement-feature'`;
+      yield* reportKanbanRequirements;
+      assert.strictEqual(yield* readPrompt, "Mine");
     }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
   );
 });

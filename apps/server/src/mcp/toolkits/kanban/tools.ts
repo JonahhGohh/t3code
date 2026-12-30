@@ -45,12 +45,12 @@ const ListKanbanCategoriesTool = Tool.make("list_kanban_categories", {
 
 const AddKanbanItemTool = Tool.make("add_kanban_item", {
   description:
-    "Add work to the user's kanban, only when they ask. It waits in To do until they press Play; a new agent then does it in its own thread and worktree. Don't start it yourself. Pick `categoryId` from `list_kanban_categories`; ask if none fits. One call per item.",
+    "Add work to the user's kanban, only when they ask. It waits in To do until they press Play; a new agent then does it in its own thread and worktree. Don't start it yourself. First reply with a numbered list of every requirement and decision from this thread, also what not to do, and wait for their OK, unless they say not to ask. If the thread was summarized, read it from the start with `t3_thread_read` before you write the list. Pick `categoryId` from `list_kanban_categories`; ask if none fits. One call per item.",
   parameters: Schema.Struct({
     title: KanbanItem.fields.title,
     requirements: KanbanRequirements.annotate({
       description:
-        "All the agent needs: goal, decisions made here, files, done criteria. It does not see this thread.",
+        "The goal, then the approved numbered list word for word, then files. The agent does not see this thread.",
     }),
     categoryId: KanbanCategoryId,
     projectId: Schema.optional(
