@@ -96,3 +96,9 @@ Correct outdated guidance in place. Most changes need no new docs.
 
 - Keep `docs/internals/` for durable decisions, cross-component constraints and traps the code can't explain. Link to source. Skip field lists, control flow, file catalogs and PR summaries. Comment only on a constraint the code cannot show (1–4 lines).
 - `docs/user/` helps users accomplish tasks. Maintainer runbooks belong in `docs/operations/`. Track work in issues or project items. Keep plans, research and scratch files outside the worktree.
+
+## This fork
+
+- Never add to `apps/server/src/persistence/Migrations.ts`. Its numbers belong to upstream, and a clash stops the app from starting. Put every fork migration, for any feature, in `forkMigrations.ts` beside it with the next number there.
+- Never edit, renumber or reuse a fork migration that was merged. Add a new one.
+- Store fork data in new tables that reference upstream ids. Do not alter upstream tables.

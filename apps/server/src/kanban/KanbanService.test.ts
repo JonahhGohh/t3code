@@ -40,11 +40,11 @@ import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
 import * as ThreadLaunch from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagement from "../orchestration-v2/ThreadManagementService.ts";
+import { runForkMigrations } from "../persistence/forkMigrations.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
-import { runKanbanMigrations } from "./kanbanMigrations.ts";
 import * as Kanban from "./KanbanService.ts";
 
 const projectId = ProjectId.make("project:kanban");
@@ -592,7 +592,7 @@ describe("KanbanService", () => {
       const sql = yield* SqlClient.SqlClient;
       const categories = (yield* kanban.listCategories()).length;
       yield* kanban.deleteCategory(KanbanCategoryId.make("implement-feature"));
-      yield* runKanbanMigrations;
+      yield* runForkMigrations;
       assert.strictEqual((yield* kanban.listCategories()).length, categories - 1);
       const recorded = yield* sql`SELECT name FROM effect_sql_migrations WHERE name = 'Kanban'`;
       assert.deepStrictEqual(recorded, []);

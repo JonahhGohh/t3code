@@ -1,8 +1,7 @@
 import * as Effect from "effect/Effect";
-import * as Migrator from "effect/sql/Migrator";
 import * as SqlClient from "effect/sql/SqlClient";
 
-const createKanbanTables = Effect.gen(function* () {
+export default Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
   yield* sql`
@@ -76,13 +75,4 @@ const createKanbanTables = Effect.gen(function* () {
     CREATE INDEX kanban_items_past_idx ON kanban_items(settled_at, item_id)
     WHERE settled_at IS NOT NULL
   `;
-});
-
-/**
- * Fork only. Upstream refuses a database whose main migration history has an id it does not know
- * or uses for another migration, so the kanban records its migrations in its own table.
- */
-export const runKanbanMigrations = Migrator.make({})({
-  loader: Migrator.fromRecord({ "1_Kanban": createKanbanTables }),
-  table: "kanban_migrations",
 });

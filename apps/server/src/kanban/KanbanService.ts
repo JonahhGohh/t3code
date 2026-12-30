@@ -71,7 +71,6 @@ import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
-import { runKanbanMigrations } from "./kanbanMigrations.ts";
 
 // A queued message or a background wake can start the next run right after one ends, so an item
 // keeps its slot until its thread stays quiet this long.
@@ -848,7 +847,6 @@ const make = Effect.gen(function* () {
   });
 
   const startUp = Effect.gen(function* () {
-    yield* runKanbanMigrations;
     const rows = yield* sql<{
       readonly item_id: KanbanItemId;
       readonly thread_id: ThreadId | null;
