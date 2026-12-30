@@ -6,7 +6,9 @@ The kanban page is on web and desktop. Open it from the board icon at the bottom
 
 ## Add an item
 
-Tell the agent in any thread: “Add this to the kanban.” The agent writes the title and the requirements, and selects a category. The item goes to **To do**.
+Tell the agent in any thread: “Add this to the kanban.” The agent replies with a numbered list of the requirements and decisions from the thread. Correct the list, or approve it. The agent then puts the same list in a new item in **To do** and selects a category. To skip the check, say “Add this to the kanban without asking.”
+
+The new agent does not see your thread, so what is not in the list can be missed. Images do not go into the item.
 
 An agent in Plan mode cannot add an item, because items run in Build mode. Change the thread to Build mode first.
 
