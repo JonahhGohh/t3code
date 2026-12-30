@@ -20,7 +20,9 @@ import { useProjectPin } from "~/hooks/useProjectGroupUpdate";
 import { shortcutLabelForCommand } from "~/keybindings";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { textDirection } from "~/textDirection";
+import { useKanbanEnvironmentIds } from "~/state/kanban";
 import { SidebarEnvironmentFilter } from "./SidebarEnvironmentFilter";
+import { SidebarKanbanFilter } from "./SidebarKanbanFilter";
 import { ProjectRowActions } from "../ProjectComboboxRow";
 import { ProjectEnvironmentBadge } from "../ProjectEnvironmentBadge";
 import { ProjectFavicon } from "../ProjectFavicon";
@@ -109,6 +111,7 @@ export function SidebarProjectScopeMenu({
   );
   const filtered = selected.length < environments.length;
   const showEnvironmentFilter = environments.length > 1 || filtered;
+  const showKanbanFilter = useKanbanEnvironmentIds().length > 0;
   const environmentLabel = !filtered
     ? gt`All environments`
     : selected.length === 0
@@ -321,7 +324,7 @@ export function SidebarProjectScopeMenu({
       </ComboboxTrigger>
       {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
       <ComboboxPopup
-        maxHeight={showEnvironmentFilter ? "available" : "default"}
+        maxHeight={showEnvironmentFilter || showKanbanFilter ? "available" : "default"}
         aria-label={gt`Projects`}
         align="start"
         collisionAvoidance={{ side: "flip", align: "shift" }}
@@ -492,6 +495,7 @@ export function SidebarProjectScopeMenu({
             onChange={onChangeEnvironmentFilter}
           />
         ) : null}
+        {showKanbanFilter ? <SidebarKanbanFilter /> : null}
       </ComboboxPopup>
     </Combobox>
   );

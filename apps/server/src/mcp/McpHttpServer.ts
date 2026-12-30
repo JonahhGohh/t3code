@@ -102,6 +102,8 @@ import { ThemeToolkit } from "./toolkits/theme/tools.ts";
 import * as ThemeHandlers from "./toolkits/theme/handlers.ts";
 import { HomeWidgetToolkit } from "./toolkits/homeWidgets/tools.ts";
 import * as HomeWidgetHandlers from "./toolkits/homeWidgets/handlers.ts";
+import { KanbanToolkit } from "./toolkits/kanban/tools.ts";
+import * as KanbanHandlers from "./toolkits/kanban/handlers.ts";
 import { ProjectToolkit } from "./toolkits/project/tools.ts";
 import * as ProjectHandlers from "./toolkits/project/handlers.ts";
 import { AttachmentToolkit } from "./toolkits/attachment/tools.ts";
@@ -1273,6 +1275,7 @@ const HANDOFF_TOOLS: ReadonlySet<string> = new Set([
   "t3_thread_send",
   "t3_thread_send_attachments",
   "schedule_task",
+  "add_kanban_item",
   "run_scheduled_task_now",
 ]);
 
@@ -1802,6 +1805,8 @@ const layerHomeWidgetToolkit = Layer.unwrap(
   ),
 );
 
+export const layerKanbanToolkit = servedToolkitRegistration(KanbanToolkit, KanbanHandlers.layer);
+
 export const layerProjectRegistration = servedToolkitRegistration(
   ProjectToolkit,
   ProjectHandlers.layer,
@@ -1889,6 +1894,7 @@ export const layerTools = Layer.mergeAll(
   layerEnvironmentToolkit,
   layerThemeToolkit,
   layerHomeWidgetToolkit,
+  layerKanbanToolkit,
   layerPreviewControlsRegistration,
   layerWorktreeToolkitRegistration,
   layerPullRequestsToolkit,

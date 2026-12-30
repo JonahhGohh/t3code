@@ -245,6 +245,7 @@ export const make = Effect.gen(function* () {
       reviewFileGroups: true,
       issueTrackerAccounts: true,
       sideChats: true,
+      kanban: true,
       vcsBranchStatus: true,
       inlineMessageContext: true,
       requiredWorktreeBootstrap: true,

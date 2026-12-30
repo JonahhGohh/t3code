@@ -310,7 +310,7 @@ export type ProjectionSettlementCandidate = Pick<
   | "pendingBackgroundTasks"
   | "pendingGuestMessageCount"
 > &
-  Pick<OrchestrationV2AppThread, "lastSnoozeWakeAt" | "settleOnMerge"> & {
+  Pick<OrchestrationV2AppThread, "kanbanItemId" | "lastSnoozeWakeAt" | "settleOnMerge"> & {
     /** Latest user or MCP agent message; automatic server and provider wakes are excluded. */
     readonly latestResumingMessageAt: DateTime.Utc | null;
     /** The displayed run ended on blocked tool calls, and the thread was not opened since. */
@@ -1896,6 +1896,7 @@ export type AgentAwarenessThread = ProjectThreadAwarenessV2Input["thread"] &
     | "latestRunId"
     | "hasActionableProposedPlan"
     | "runningSubagentCount"
+    | "kanbanItemId"
   >;
 
 type ShellThreadRow = {
@@ -2136,6 +2137,7 @@ const SweepThread = OrchestrationV2AppThreadJsonSchema.mapFields((fields) => ({
   snoozedAt: fields.snoozedAt,
   lastSnoozeWakeAt: fields.lastSnoozeWakeAt,
   settleOnMerge: fields.settleOnMerge,
+  kanbanItemId: fields.kanbanItemId,
 }));
 const decodeSweepThread = Schema.decodeUnknownEffect(Schema.fromJsonString(SweepThread));
 
@@ -2734,6 +2736,9 @@ export function threadShellFromProjection(
     ...(projection.thread.workflowRun === undefined
       ? {}
       : { workflowRun: projection.thread.workflowRun }),
+    ...(projection.thread.kanbanItemId === undefined
+      ? {}
+      : { kanbanItemId: projection.thread.kanbanItemId }),
     ...(projection.thread.handoff === undefined ? {} : { handoff: projection.thread.handoff }),
     ...(projection.thread.movedFrom === undefined
       ? {}
@@ -3051,6 +3056,9 @@ function shellFromState(input: {
     ...(input.state.thread.workflowRun === undefined
       ? {}
       : { workflowRun: input.state.thread.workflowRun }),
+    ...(input.state.thread.kanbanItemId === undefined
+      ? {}
+      : { kanbanItemId: input.state.thread.kanbanItemId }),
     ...(input.state.thread.handoff === undefined ? {} : { handoff: input.state.thread.handoff }),
     ...(input.state.thread.movedFrom === undefined
       ? {}
@@ -14930,6 +14938,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               pendingRuntimeRequest: state.pendingRuntimeRequest,
               pendingBackgroundTasks: state.pendingBackgroundTasks,
               runningSubagentCount: state.runningSubagentCount,
+              ...(state.thread.kanbanItemId === undefined
+                ? {}
+                : { kanbanItemId: state.thread.kanbanItemId }),
             })),
           ),
         );

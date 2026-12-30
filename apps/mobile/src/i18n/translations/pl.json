@@ -3473,6 +3473,12 @@
   ],
   "5c1b76d71d997bd9": [["count", "plural", { "few": ["Sprawdzono motywy ", ["count"], " razy"], "many": ["Sprawdzono motywy ", ["count"], " razy"], "one": ["Sprawdzono motywy ", ["count"], " raz"], "other": ["Sprawdzono motywy ", ["count"], " razy"] }]],
   "1b154eba05367b3e": [["count", "plural", { "few": ["Próbowano sprawdzić motywy ", ["count"], " razy"], "many": ["Próbowano sprawdzić motywy ", ["count"], " razy"], "one": ["Próbowano sprawdzić motywy ", ["count"], " raz"], "other": ["Próbowano sprawdzić motywy ", ["count"], " razy"] }]],
+  "891a1db52d8b9d82": [["count", "plural", { "few": ["Dodano ", ["count"], " elementy kanban"], "many": ["Dodano ", ["count"], " elementów kanban"], "one": ["Dodano ", ["count"], " element kanban"], "other": ["Dodano ", ["count"], " elementu kanban"] }]],
+  "3d62999d3673a2ba": [["count", "plural", { "few": ["Próbowano dodać ", ["count"], " elementy kanban"], "many": ["Próbowano dodać ", ["count"], " elementów kanban"], "one": ["Próbowano dodać ", ["count"], " element kanban"], "other": ["Próbowano dodać ", ["count"], " elementu kanban"] }]],
+  "b4a38e760055f337": [["count", "plural", { "few": ["Wylistowano kategorie kanban ", ["count"], " razy"], "many": ["Wylistowano kategorie kanban ", ["count"], " razy"], "one": ["Wylistowano kategorie kanban ", ["count"], " raz"], "other": ["Wylistowano kategorie kanban ", ["count"], " razy"] }]],
+  "085e10cc98c31b91": [
+    ["count", "plural", { "few": ["Próbowano wylistować kategorie kanban ", ["count"], " razy"], "many": ["Próbowano wylistować kategorie kanban ", ["count"], " razy"], "one": ["Próbowano wylistować kategorie kanban ", ["count"], " raz"], "other": ["Próbowano wylistować kategorie kanban ", ["count"], " razy"] }]
+  ],
   "bc21d23c12125114": [["count", "plural", { "few": ["Ustawiono motyw ", ["count"], " razy"], "many": ["Ustawiono motyw ", ["count"], " razy"], "one": ["Ustawiono motyw ", ["count"], " raz"], "other": ["Ustawiono motyw ", ["count"], " razy"] }]],
   "7a12d0cdae17179b": [["count", "plural", { "few": ["Próbowano ustawić motyw ", ["count"], " razy"], "many": ["Próbowano ustawić motyw ", ["count"], " razy"], "one": ["Próbowano ustawić motyw ", ["count"], " raz"], "other": ["Próbowano ustawić motyw ", ["count"], " razy"] }]],
   "aef5df95b3f3c660": [["count", "plural", { "one": ["Sprawdzono serwery MCP ", ["count"], " raz"], "few": ["Sprawdzono serwery MCP ", ["count"], " razy"], "many": ["Sprawdzono serwery MCP ", ["count"], " razy"], "other": ["Sprawdzono serwery MCP ", ["count"], " razy"] }]],

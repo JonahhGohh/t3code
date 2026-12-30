@@ -88,6 +88,7 @@ import {
   PinIcon,
   PinOffIcon,
   PlugIcon,
+  SquareKanbanIcon,
   SquarePenIcon,
   TextSearchIcon,
   UserPlusIcon,
@@ -142,6 +143,7 @@ import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useAtomQueryRunner } from "../state/use-atom-query-runner";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { useWorkflowEnvironmentIds } from "./workflows/useWorkflowEnvironmentIds";
+import { useKanbanEnvironmentIds } from "../state/kanban";
 import { useStartTriage } from "../hooks/useStartTriage";
 import { pickTriageEnvironment } from "@t3tools/client-runtime/state/triage-target";
 import { useNewProject } from "../hooks/useNewProject";
@@ -560,6 +562,8 @@ function OpenCommandPaletteDialog(props: {
       )
     : undefined;
   const workflowsReachable = useWorkflowEnvironmentIds().length > 0;
+  const kanbanThreadsShown = useClientSettings((settings) => settings.kanbanThreadsShown);
+  const kanbanReachable = useKanbanEnvironmentIds().length > 0;
   const serverConfigs = useServerConfigs();
   const activeThreadServerConfig = serverConfigs.get(
     activeThread?.environmentId ?? ("" as EnvironmentId),
@@ -1135,7 +1139,10 @@ function OpenCommandPaletteDialog(props: {
     ? `thread:${activeThread.environmentId}:${activeThread.id}`
     : null;
   const recentThreadItems = allThreadItems
-    .filter((item) => item.value !== activeThreadValue)
+    .filter(
+      (item) =>
+        item.value !== activeThreadValue && (kanbanThreadsShown || item.isKanbanThread !== true),
+    )
     .toSorted(
       (left, right) =>
         (right.threadSearch ? threadRecentUse(right.threadSearch) : 0) -
@@ -2040,6 +2047,19 @@ function OpenCommandPaletteDialog(props: {
       );
     },
   });
+
+  if (kanbanReachable) {
+    actionItems.push({
+      kind: "action",
+      value: "action:kanban",
+      searchTerms: ["kanban", "board", "queue", "review", "to do", "todo", "overnight"],
+      title: gt`Open kanban`,
+      icon: <SquareKanbanIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await navigate({ to: "/kanban" });
+      },
+    });
+  }
 
   if (workflowsReachable) {
     actionItems.push({

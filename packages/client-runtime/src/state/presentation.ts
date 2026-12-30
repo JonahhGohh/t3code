@@ -423,6 +423,13 @@ export function createEnvironmentSummaryAtoms(input: {
           .issues === true,
     ),
   );
+  const kanbanEnvironmentIdsAtom = Atom.make((get) =>
+    get(connectedEnvironmentIdsAtom).filter(
+      (environmentId) =>
+        get(input.presentationAtom(environmentId))?.serverConfig?.environment.capabilities
+          .kanban === true,
+    ),
+  );
   return {
     environmentIdsAtom,
     connectedEnvironmentIdsAtom,
@@ -431,5 +438,6 @@ export function createEnvironmentSummaryAtoms(input: {
     machineByIdAtom,
     pullRequestsSupportedAtom,
     issuesSupportedAtom,
+    kanbanEnvironmentIdsAtom,
   };
 }

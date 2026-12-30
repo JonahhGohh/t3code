@@ -230,6 +230,8 @@ export interface EnvironmentThreadShell {
   readonly movedFrom?: OrchestrationV2ThreadShell["movedFrom"];
   /** The workflow run this thread is an agent step of, if it is one. */
   readonly workflowRun: OrchestrationV2ThreadShell["workflowRun"] | null;
+  /** The kanban item this thread works on, if the kanban started it. */
+  readonly kanbanItemId?: OrchestrationV2ThreadShell["kanbanItemId"];
   readonly activeProviderThreadId: OrchestrationV2ThreadShell["activeProviderThreadId"];
   readonly latestRun: ThreadRunSummary | null;
   readonly runtime: ThreadRuntimeSummary | null;
@@ -423,6 +425,7 @@ export function presentThreadShell(
     handoff: thread.handoff ?? null,
     movedFrom: thread.movedFrom,
     workflowRun: thread.workflowRun ?? null,
+    kanbanItemId: thread.kanbanItemId,
     activeProviderThreadId: thread.activeProviderThreadId,
     latestRun,
     runtime,

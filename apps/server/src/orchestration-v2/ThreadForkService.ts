@@ -108,6 +108,7 @@ export const layer: Layer.Layer<ThreadForkServiceV2> = Layer.succeed(
         delegatedFrom: _delegatedFrom,
         launchedFrom: _launchedFrom,
         workflowRun: _workflowRun,
+        kanbanItemId: _kanbanItemId,
         handoff: _handoff,
         movedFrom: _movedFrom,
         settleOnMerge: _settleOnMerge,

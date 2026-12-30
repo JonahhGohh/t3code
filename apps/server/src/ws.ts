@@ -182,6 +182,7 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
+import * as KanbanService from "./kanban/KanbanService.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
 import * as ThreadManagementService from "./orchestration-v2/ThreadManagementService.ts";
@@ -3490,6 +3491,7 @@ const layerWsRpc = (
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
+        const kanban = yield* KanbanService.KanbanService;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
         // The service's messages are built from its own attributes, so they are safe to send.
@@ -4082,6 +4084,20 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.setEnabled(input)),
             ),
+          [WS_METHODS.kanbanSubscribe]: () => kanban.subscribe(),
+          [WS_METHODS.kanbanGetItem]: ({ itemId }) => kanban.getItem(itemId),
+          [WS_METHODS.kanbanListPast]: (input) => kanban.listPast(input),
+          [WS_METHODS.kanbanConfigure]: (input) => kanban.configure(input).pipe(Effect.as({})),
+          [WS_METHODS.kanbanUpdateItem]: (input) => kanban.updateItem(input).pipe(Effect.as({})),
+          [WS_METHODS.kanbanMoveItem]: (input) => kanban.moveItem(input).pipe(Effect.as({})),
+          [WS_METHODS.kanbanSettleItem]: ({ itemId }) =>
+            kanban.settleItem(itemId).pipe(Effect.as({})),
+          [WS_METHODS.kanbanDeleteItem]: ({ itemId }) =>
+            kanban.deleteItem(itemId).pipe(Effect.as({})),
+          [WS_METHODS.kanbanSaveCategory]: (input) =>
+            kanban.saveCategory(input).pipe(Effect.as({})),
+          [WS_METHODS.kanbanDeleteCategory]: ({ categoryId }) =>
+            kanban.deleteCategory(categoryId).pipe(Effect.as({})),
           [WS_METHODS.homeWidgetsSubscribe]: (_input) => homeWidgets.subscribeList(),
           [WS_METHODS.homeWidgetsApplyEdits]: (input) =>
             Effect.annotateCurrentSpan({ "home_widget.id": input.id }).pipe(

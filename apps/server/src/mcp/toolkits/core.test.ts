@@ -2,6 +2,7 @@ import { expect, it } from "@effect/vitest";
 import {
   CommandId,
   EnvironmentId,
+  EventId,
   GitRefName,
   MessageId,
   NodeId,
@@ -28,8 +29,10 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
+import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import * as McpSchema from "effect/ai/McpSchema";
 import * as McpServer from "effect/ai/McpServer";
@@ -44,6 +47,7 @@ import {
 import * as AssetSigner from "../../assets/AssetSigner.ts";
 import * as ServerConfig from "../../config.ts";
 import { CodexProviderCapabilities } from "../../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import * as Kanban from "../../kanban/KanbanService.ts";
 import * as EffectWorker from "../../orchestration-v2/EffectWorker.ts";
 import * as EventSink from "../../orchestration-v2/EventSink.ts";
 import {
@@ -53,6 +57,7 @@ import {
   OrchestratorProviderSelectionBusyError,
   OrchestratorThreadMovedError,
 } from "../../orchestration-v2/Orchestrator.ts";
+import * as ProjectStore from "../../orchestration-v2/ProjectStore.ts";
 import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ThreadManagement from "../../orchestration-v2/ThreadManagementService.ts";
 import * as ThreadViewers from "../../orchestration-v2/ThreadViewers.ts";
@@ -70,6 +75,7 @@ import * as EnvironmentHandlers from "./environment/handlers.ts";
 
 const environmentId = EnvironmentId.make("mcp-core-environment");
 const threadId = ThreadId.make("mcp-core-thread");
+const planThreadId = ThreadId.make("mcp-core-plan-thread");
 const fullAccessThreadId = ThreadId.make("mcp-core-full-access-thread");
 
 const declaredFailure = (result: McpSchema.CallToolResult) => {
@@ -214,6 +220,13 @@ const layerOrchestratorServer = (options: CoreSupportOptions = {}) =>
   McpHttpServer.layerOrchestratorToolkit.pipe(
     Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
     Layer.provide(layerCoreSupport(options)),
+  );
+
+const layerKanbanServer = (options: CoreSupportOptions = {}) =>
+  McpHttpServer.layerKanbanToolkit.pipe(
+    Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
+    Layer.provideMerge(Kanban.layer),
+    Layer.provideMerge(layerCoreSupport(options)),
   );
 
 it.effect("checks capability through the production registration", () =>
@@ -886,6 +899,83 @@ it.effect("a caller cannot rewrite a scheduled task that runs above its own mode
               };
             }),
         }),
+      }),
+    ),
+  );
+});
+
+it.effect("an agent adds kanban items within its own access", () => {
+  const caller = McpToolAccessTestkit.liveThreadShell(threadId);
+  return Effect.gen(function* () {
+    yield* (yield* ProjectStore.ProjectStoreV2).apply({
+      sequence: 1,
+      eventId: EventId.make("event:core:project"),
+      aggregateKind: "project",
+      aggregateId: caller.projectId,
+      occurredAt: "2026-06-20T00:00:00.000Z",
+      commandId: null,
+      causationEventId: null,
+      correlationId: null,
+      metadata: {},
+      type: "project.created",
+      payload: {
+        projectId: caller.projectId,
+        title: "Project",
+        workspaceRoot: "/workspace",
+        defaultModelSelection: null,
+        scripts: [],
+        createdAt: "2026-06-20T00:00:00.000Z",
+        updatedAt: "2026-06-20T00:00:00.000Z",
+      },
+    });
+    const server = yield* McpServer.McpServer;
+    const kanban = yield* Kanban.KanbanService;
+    const call = (name: string, args: Record<string, unknown> = {}, by = threadId) =>
+      server.callTool({ name, arguments: args }).pipe(
+        Effect.provideService(McpInvocationContext.McpInvocationContext, {
+          ...scope,
+          thread: { ...scope.thread!, threadId: by },
+        }),
+        Effect.provideService(McpSchema.McpServerClient, client),
+      );
+    const listed = yield* call("list_kanban_categories");
+    expect(listed.structuredContent).toMatchObject({
+      categories: [{ name: "Implement feature" }, { name: "Check PR readiness" }],
+    });
+    const item = {
+      title: "Add export",
+      requirements: "Add a CSV export to the list page.",
+      categoryId: "implement-feature",
+    };
+    const added = yield* call("add_kanban_item", item);
+    expect(added.structuredContent, JSON.stringify(added)).toMatchObject({ state: "todo" });
+    const [saved] = (yield* Stream.runHead(kanban.subscribe()).pipe(Effect.map(Option.getOrThrow)))
+      .items;
+    expect(yield* kanban.getItem(saved!.id)).toMatchObject({
+      ...item,
+      projectId: caller.projectId,
+      sourceThreadId: threadId,
+      runtimeMode: null,
+    });
+
+    const wider = yield* call("add_kanban_item", { ...item, runtimeMode: "full-access" });
+    expect(declaredFailure(wider)).toMatchObject({ code: "runtime_mode_escalation_denied" });
+    const planned = yield* call("add_kanban_item", item, planThreadId);
+    expect(declaredFailure(planned)).toMatchObject({ code: "interaction_mode_escalation_denied" });
+    const unknown = yield* call("add_kanban_item", { ...item, categoryId: "missing" });
+    expect(declaredFailure(unknown)).toMatchObject({ code: "invalid_request" });
+  }).pipe(
+    Effect.provide(
+      layerKanbanServer({
+        seedThreads: [
+          { ...caller, runtimeMode: "auto" },
+          {
+            ...McpToolAccessTestkit.liveThreadShell(planThreadId, {
+              interactionMode: "plan",
+              activeRunId: RunId.make("run:mcp-core-plan"),
+            }),
+          },
+        ],
       }),
     ),
   );

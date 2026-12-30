@@ -508,6 +508,21 @@ import {
   HomeWidgetListResult,
 } from "./homeWidget.ts";
 import {
+  KanbanBoard,
+  KanbanCategory,
+  KanbanConfigureInput,
+  KanbanDeleteCategoryInput,
+  KanbanError,
+  KanbanItem,
+  KanbanItemInput,
+  KanbanListPastInput,
+  KanbanListPastResult,
+  KanbanMoveItemInput,
+  KanbanMutationResult,
+  KanbanSubscribeInput,
+  KanbanUpdateItemInput,
+} from "./kanban.ts";
+import {
   SecretRequestAnswerInput,
   SecretRequestError,
   SecretStorePastedInput,
@@ -724,6 +739,16 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  kanbanSubscribe: "kanban.subscribe",
+  kanbanGetItem: "kanban.getItem",
+  kanbanListPast: "kanban.listPast",
+  kanbanConfigure: "kanban.configure",
+  kanbanUpdateItem: "kanban.updateItem",
+  kanbanMoveItem: "kanban.moveItem",
+  kanbanSettleItem: "kanban.settleItem",
+  kanbanDeleteItem: "kanban.deleteItem",
+  kanbanSaveCategory: "kanban.saveCategory",
+  kanbanDeleteCategory: "kanban.deleteCategory",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
@@ -2727,6 +2752,67 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const WsKanbanSubscribeRpc = Rpc.make(WS_METHODS.kanbanSubscribe, {
+  payload: KanbanSubscribeInput,
+  success: KanbanBoard,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsKanbanGetItemRpc = Rpc.make(WS_METHODS.kanbanGetItem, {
+  payload: KanbanItemInput,
+  success: KanbanItem,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanListPastRpc = Rpc.make(WS_METHODS.kanbanListPast, {
+  payload: KanbanListPastInput,
+  success: KanbanListPastResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanConfigureRpc = Rpc.make(WS_METHODS.kanbanConfigure, {
+  payload: KanbanConfigureInput,
+  success: KanbanMutationResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanUpdateItemRpc = Rpc.make(WS_METHODS.kanbanUpdateItem, {
+  payload: KanbanUpdateItemInput,
+  success: KanbanMutationResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanMoveItemRpc = Rpc.make(WS_METHODS.kanbanMoveItem, {
+  payload: KanbanMoveItemInput,
+  success: KanbanMutationResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanSettleItemRpc = Rpc.make(WS_METHODS.kanbanSettleItem, {
+  payload: KanbanItemInput,
+  success: KanbanMutationResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanDeleteItemRpc = Rpc.make(WS_METHODS.kanbanDeleteItem, {
+  payload: KanbanItemInput,
+  success: KanbanMutationResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanSaveCategoryRpc = Rpc.make(WS_METHODS.kanbanSaveCategory, {
+  payload: KanbanCategory,
+  success: KanbanMutationResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
+const WsKanbanDeleteCategoryRpc = Rpc.make(WS_METHODS.kanbanDeleteCategory, {
+  payload: KanbanDeleteCategoryInput,
+  success: KanbanMutationResult,
+  error: Schema.Union([KanbanError, EnvironmentAuthorizationError]),
+});
+
 const WsHomeWidgetsSubscribeRpc = Rpc.make(WS_METHODS.homeWidgetsSubscribe, {
   payload: HomeWidgetListInput,
   success: HomeWidgetListResult,
@@ -2916,6 +3002,16 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsKanbanSubscribeRpc,
+  WsKanbanGetItemRpc,
+  WsKanbanListPastRpc,
+  WsKanbanConfigureRpc,
+  WsKanbanUpdateItemRpc,
+  WsKanbanMoveItemRpc,
+  WsKanbanSettleItemRpc,
+  WsKanbanDeleteItemRpc,
+  WsKanbanSaveCategoryRpc,
+  WsKanbanDeleteCategoryRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,
